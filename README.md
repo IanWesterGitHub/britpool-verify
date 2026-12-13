@@ -1,5 +1,7 @@
 # BritPool independent verification
 
+[![Verify BritPool](https://github.com/IanWesterGitHub/britpool-verify/actions/workflows/verify.yml/badge.svg)](https://github.com/IanWesterGitHub/britpool-verify/actions/workflows/verify.yml)
+
 Every hour, GitHub's own servers check the [BritPool](https://britpool.com) Bitcoin Cash
 solo mining pool and publish the result here. The pool operator can't edit GitHub's run logs,
 and every check ever run stays in this repository's history.
