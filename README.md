@@ -1,6 +1,7 @@
 # BritPool independent verification
 
 [![Verify BritPool](https://github.com/IanWesterGitHub/britpool-verify/actions/workflows/verify.yml/badge.svg)](https://github.com/IanWesterGitHub/britpool-verify/actions/workflows/verify.yml)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/iangwebster)
 
 Every hour, GitHub's own servers check the [BritPool](https://britpool.com) Bitcoin Cash
 solo mining pool and publish the result here. The pool operator can't edit GitHub's run logs,
@@ -49,3 +50,11 @@ python3 verify_pool.py bch.britpool.com 3334 YOUR-BCH-ADDRESS --tls
 This checks the work the pool hands out at the moment of each run. The workflow is scheduled
 hourly, but GitHub runs free scheduled jobs on a best-effort basis and often skips slots, so in
 practice checks run several times a day, typically every few hours.
+
+## Support this project
+
+BritPool charges no pool fee. If you find the pool or these checks useful, you can buy me a coffee to help with development and hosting costs:
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/iangwebster)
+
+Donations are optional and make no difference to how the pool treats any miner.
