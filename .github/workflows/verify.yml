@@ -1,6 +1,6 @@
 name: Verify BritPool
 
-# Triggered hourly at :17 (UTC) by a Cloudflare Worker cron (britpool-verify-trigger),
+# Triggered hourly at :17 (UTC) by a Cloudflare Worker cron (github-actions-cron),
 # which calls GitHub's workflow_dispatch API. GitHub's own free scheduler was
 # best-effort and often skipped slots, so it is no longer used.
 # It can also be started by hand from the Actions tab ("Run workflow").

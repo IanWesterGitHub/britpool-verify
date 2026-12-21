@@ -47,9 +47,12 @@ python3 verify_pool.py bch.britpool.com 3334 YOUR-BCH-ADDRESS --tls
 
 ## Limits
 
-This checks the work the pool hands out at the moment of each run. The workflow is scheduled
-hourly, but GitHub runs free scheduled jobs on a best-effort basis and often skips slots, so in
-practice checks run several times a day, typically every few hours.
+This checks the work the pool hands out at the moment of each run, not between runs.
+
+The checks are started every hour, at about 17 minutes past, by a small scheduled job on Cloudflare,
+because GitHub's own free scheduler often skipped slots. The job only tells GitHub to start the
+workflow; the checks themselves still run on GitHub's servers. A run can occasionally be late or
+missed, and [`results/history.jsonl`](results/history.jsonl) shows the time of every one.
 
 ## Support this project
 
