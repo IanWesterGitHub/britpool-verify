@@ -1,24 +1,24 @@
 {
   "passed": true,
-  "checked_at": "2026-12-23T10:18:02Z",
+  "checked_at": "2026-12-23T11:18:15Z",
   "pool": "bch.britpool.com:3334",
   "tls": true,
-  "run_url": "https://github.com/IanWesterGitHub/britpool-verify/actions/runs/51307498468",
+  "run_url": "https://github.com/IanWesterGitHub/britpool-verify/actions/runs/51318974650",
   "verifier": {
     "repository": "IanWesterGitHub/stratum-speed-test",
     "commit": "7a80af06dcbc6480af7b4173ea4d441a175d543b"
   },
-  "block_height": 982969,
+  "block_height": 982973,
   "pool_signature": [
     "/BritPool/"
   ],
   "checks": {
     "payout_to_miner": {
       "passed": true,
-      "test_address": "bitcoincash:qqx7ucqgvs8ag0c0dg02ce2kdg5fl4z5qcl684ly0x",
+      "test_address": "bitcoincash:qz290zntvxlrf26exjlhzfj0vq4ld88zpscdqw3qp5",
       "paying_outputs": 1,
       "miner_percent": 100.0,
-      "total_satoshis": 312551598,
+      "total_satoshis": 312536041,
       "result": "passed"
     },
     "typo_refused": {
