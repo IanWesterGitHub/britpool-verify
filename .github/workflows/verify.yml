@@ -14,61 +14,21 @@ concurrency:
   group: verify
   cancel-in-progress: false
 
-env:
-  # The verifier is fetched at this exact commit, so anyone can see which code ran.
-  VERIFIER_REPO: IanWesterGitHub/stratum-speed-test
-  VERIFIER_COMMIT: 7a80af06dcbc6480af7b4173ea4d441a175d543b
-  POOL_HOST: bch.britpool.com
-  POOL_PORT: "3334"
-  POOL_TLS: "1"
-
+# Up to three attempts, each on a fresh machine. A new attempt is made ONLY when the
+# previous machine could not connect to the pool at all. A check that connects and
+# fails is never retried: it is recorded and fails the run straight away.
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Check out this repository
-        uses: actions/checkout@v4
+  attempt-1:
+    uses: ./.github/workflows/attempt.yml
 
-      - name: Fetch the verifier at the pinned commit
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ env.VERIFIER_REPO }}
-          ref: ${{ env.VERIFIER_COMMIT }}
-          path: verifier
+  attempt-2:
+    needs: attempt-1
+    if: needs.attempt-1.outputs.reachable == 'false'
+    uses: ./.github/workflows/attempt.yml
 
-      - name: Run the checks against the live pool
-        id: checks
-        continue-on-error: true
-        run: python3 scripts/run_checks.py
-
-      # This run's results are set aside, then added on top of the newest main.
-      # A late run (or a re-run, which checks out its original old commit) can
-      # therefore never conflict with results saved by later runs.
-      - name: Save the results to the repository
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p "$RUNNER_TEMP/new"
-          cp results/latest.json "$RUNNER_TEMP/new/latest.json"
-          tail -n 1 results/history.jsonl > "$RUNNER_TEMP/new/history_line.jsonl"
-          STATUS=$(python3 -c "import json; print('PASS' if json.load(open('results/latest.json'))['passed'] else 'FAIL')")
-
-          for attempt in 1 2 3; do
-            git fetch --quiet origin main
-            git reset --hard --quiet origin/main
-            python3 .github/scripts/merge_results.py "$RUNNER_TEMP/new"
-            git add results/
-            git commit --quiet -m "Verification $(date -u +%Y-%m-%dT%H:%MZ): $STATUS" || { echo "Nothing new to save"; exit 0; }
-            if git push --quiet origin HEAD:main; then exit 0; fi
-            echo "Push attempt $attempt was beaten by another run - retrying"
-            sleep $((attempt * 5))
-          done
-          echo "Could not save the results after 3 attempts"
-          exit 1
-
-      - name: Mark the run as failed if any check failed
-        if: steps.checks.outcome != 'success'
-        run: |
-          echo "One or more checks failed - see the 'Run the checks' step above."
-          exit 1
+  attempt-3:
+    needs: attempt-2
+    if: needs.attempt-2.outputs.reachable == 'false'
+    uses: ./.github/workflows/attempt.yml
+    with:
+      last: true
