@@ -1,0 +1,87 @@
+name: One verification attempt
+
+# Called by verify.yml. Each attempt is a separate job, so GitHub runs it on a
+# fresh machine, normally with a different internet address.
+on:
+  workflow_call:
+    inputs:
+      last:
+        description: Run the checks and record the result even if the pool can't be reached
+        type: boolean
+        default: false
+    outputs:
+      reachable:
+        description: "'true' if this machine could connect to the pool"
+        value: ${{ jobs.verify.outputs.reachable }}
+
+permissions:
+  contents: write   # to commit results/ back to this repository
+
+env:
+  # The verifier is fetched at this exact commit, so anyone can see which code ran.
+  VERIFIER_REPO: IanWesterGitHub/stratum-speed-test
+  VERIFIER_COMMIT: 7a80af06dcbc6480af7b4173ea4d441a175d543b
+  POOL_HOST: bch.britpool.com
+  POOL_PORT: "3334"
+  POOL_TLS: "1"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      reachable: ${{ steps.reach.outputs.reachable }}
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Fetch the verifier at the pinned commit
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.VERIFIER_REPO }}
+          ref: ${{ env.VERIFIER_COMMIT }}
+          path: verifier
+
+      - name: Can this machine reach the pool?
+        id: reach
+        run: python3 scripts/can_reach_pool.py
+
+      # If not, stop here so the next attempt can use a fresh machine. The last
+      # attempt always carries on, so a real outage is still recorded as a FAIL.
+      - name: Run the checks against the live pool
+        id: checks
+        if: steps.reach.outputs.reachable == 'true' || inputs.last
+        continue-on-error: true
+        run: python3 scripts/run_checks.py
+
+      # This run's results are set aside, then added on top of the newest main.
+      # A late run (or a re-run, which checks out its original old commit) can
+      # therefore never conflict with results saved by later runs.
+      - name: Save the results to the repository
+        if: steps.checks.outcome != 'skipped'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p "$RUNNER_TEMP/new"
+          cp results/latest.json "$RUNNER_TEMP/new/latest.json"
+          tail -n 1 results/history.jsonl > "$RUNNER_TEMP/new/history_line.jsonl"
+          STATUS=$(python3 -c "import json; print('PASS' if json.load(open('results/latest.json'))['passed'] else 'FAIL')")
+
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main
+            git reset --hard --quiet origin/main
+            python3 .github/scripts/merge_results.py "$RUNNER_TEMP/new"
+            git add results/
+            git commit --quiet -m "Verification $(date -u +%Y-%m-%dT%H:%MZ): $STATUS" || { echo "Nothing new to save"; exit 0; }
+            if git push --quiet origin HEAD:main; then exit 0; fi
+            echo "Push attempt $attempt was beaten by another run - retrying"
+            sleep $((attempt * 5))
+          done
+          echo "Could not save the results after 3 attempts"
+          exit 1
+
+      - name: Mark the run as failed if any check failed
+        if: steps.checks.outcome == 'failure'
+        run: |
+          echo "One or more checks failed - see the 'Run the checks' step above."
+          exit 1

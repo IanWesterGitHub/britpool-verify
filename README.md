@@ -27,9 +27,16 @@ Each run connects to `bch.britpool.com:3334` over TLS, checking the pool's certi
 
 If any check fails, the run is marked failed and the repository owner is notified by GitHub.
 
+GitHub's machines use shared internet addresses, and some of them are on public blocklists. If a
+machine can't connect to the pool at all, the run tries again on a fresh machine, up to three in
+total. If none can connect, that is recorded as a failure. A check that connects and then fails is
+never retried. Every attempt is shown in the run's log.
+
 ## What runs
 
-- [`.github/workflows/verify.yml`](.github/workflows/verify.yml): the schedule, and exactly what runs.
+- [`.github/workflows/verify.yml`](.github/workflows/verify.yml): how a run is started and when it is retried.
+- [`.github/workflows/attempt.yml`](.github/workflows/attempt.yml): exactly what each attempt runs.
+- [`scripts/can_reach_pool.py`](scripts/can_reach_pool.py): tests whether the machine can connect to the pool.
 - [`scripts/run_checks.py`](scripts/run_checks.py): runs the three checks and writes the results.
 - The checks themselves use `verify_pool.py` from
   [IanWesterGitHub/stratum-speed-test](https://github.com/IanWesterGitHub/stratum-speed-test), a fork of
