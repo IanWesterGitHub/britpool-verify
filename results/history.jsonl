@@ -1259,3 +1259,4 @@
 {"checked_at": "2027-01-01T08:19:17Z", "passed": true, "block_height": 984229, "payout": true, "typo_refused": true, "unique_work": true, "run_url": "https://github.com/IanWesterGitHub/britpool-verify/actions/runs/53112043864"}
 {"checked_at": "2027-01-01T09:18:15Z", "passed": true, "block_height": 984236, "payout": true, "typo_refused": true, "unique_work": true, "run_url": "https://github.com/IanWesterGitHub/britpool-verify/actions/runs/53118254918"}
 {"checked_at": "2027-01-01T10:17:59Z", "passed": true, "block_height": 984241, "payout": true, "typo_refused": true, "unique_work": true, "run_url": "https://github.com/IanWesterGitHub/britpool-verify/actions/runs/53124557480"}
+{"checked_at": "2027-01-01T11:17:56Z", "passed": true, "block_height": 984247, "payout": true, "typo_refused": true, "unique_work": true, "run_url": "https://github.com/IanWesterGitHub/britpool-verify/actions/runs/53130894845"}
